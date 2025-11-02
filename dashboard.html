@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5 p-4 bg-white rounded shadow" style="max-width:600px;">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Welcome, {{ session['user'] }}</h3>
+    <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Logout</a>
+  </div>
+
+  <!-- Add Task -->
+  <form action="{{ url_for('add_todo') }}" method="POST" class="d-flex mb-3">
+    <input type="text" name="task" class="form-control" placeholder="Add new task..." required>
+    <button class="btn btn-primary ms-2">Add</button>
+  </form>
+
+  <!-- Todo List -->
+  {% for todo in todos %}
+  <div class="d-flex justify-content-between align-items-center border rounded p-2 mb-2 {% if todo.status == 'Inactive' %}bg-light text-muted{% endif %}">
+    <form action="{{ url_for('edit_todo', id=todo.id) }}" method="POST" class="d-flex flex-grow-1 me-2">
+      <input type="text" name="task" value="{{ todo.task }}" class="form-control form-control-sm {% if todo.status == 'Inactive' %}text-decoration-line-through{% endif %}">
+      <button class="btn btn-success btn-sm ms-2"><i class="bi bi-pencil"></i></button>
+    </form>
+    <div>
+      <a href="{{ url_for('toggle_todo', id=todo.id) }}" class="btn btn-warning btn-sm">
+        {% if todo.status == 'Active' %}
+          <i class="bi bi-pause-circle"></i> Inactive
+        {% else %}
+          <i class="bi bi-play-circle"></i> Active
+        {% endif %}
+      </a>
+      <a href="{{ url_for('delete_todo', id=todo.id) }}" class="btn btn-danger btn-sm"><i class="bi bi-trash"></i></a>
+    </div>
+  </div>
+  {% else %}
+  <p class="text-center text-muted">No tasks yet. Add one above!</p>
+  {% endfor %}
+</div>
+
+</body>
+</html>
